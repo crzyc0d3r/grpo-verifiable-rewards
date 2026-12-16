@@ -1,19 +1,17 @@
-# grpo-verifiable-rewards
+# GRPO with verifiable rewards
 
-A from-scratch, CPU-only implementation of **GRPO (Group Relative Policy
-Optimization) with verifiable rewards** — the post-training recipe behind
-DeepSeek-R1 and most recent reasoning models — written in plain numpy on a
-deliberately tiny task so every moving part of the algorithm is inspectable.
+Train a small policy using **Group Relative Policy Optimization (GRPO)**
+with verifiable rewards. The NumPy implementation runs on the CPU and
+exposes how a group of candidate answers determines the update.
 
 ## What it does and why
 
-Classic RLHF needs four models in memory at once: the policy, a frozen
-reference, a *learned* reward model, and a critic (value network). GRPO with
-verifiable rewards collapses that to two:
+The experiment needs a policy and a frozen reference. Two changes
+remove the need to train a separate reward model and value network.
 
 - **The reward model is replaced by a verifier.** When correctness is
   programmatically checkable (math, code, formal logic), a deterministic
-  checker gives an exact reward signal that cannot be reward-hacked.
+  checker scores each answer according to the rules it implements.
 - **The critic is replaced by group statistics.** For each prompt, sample a
   *group* of G completions and normalize each completion's reward against
   the group's mean and standard deviation:
@@ -50,17 +48,7 @@ Reference: [DeepSeekMath, the paper that introduced GRPO
 
 ## Architecture
 
-```mermaid
-flowchart LR
-    P[Prompt set<br/>a + b] --> S[Sample G completions<br/>per prompt]
-    PI[Policy pi_theta] --> S
-    S --> V[Verifier<br/>digit-exact check]
-    V --> R[Rewards r_1..r_G]
-    R --> GA[Group-relative advantages<br/>normalize within each group]
-    GA --> L[GRPO objective<br/>-A * log pi + beta * KL]
-    REF[Frozen reference policy] --> L
-    L --> U[Adam update] --> PI
-```
+![GRPO with verifiable rewards · Architecture and data flow](docs/architecture.svg)
 
 ## Run it
 
