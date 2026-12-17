@@ -9,19 +9,23 @@ exposes how a group of candidate answers determines the update.
 The experiment needs a policy and a frozen reference. Two changes
 remove the need to train a separate reward model and value network.
 
-- **The reward model is replaced by a verifier.** When correctness is
-  programmatically checkable (math, code, formal logic), a deterministic
-  checker scores each answer according to the rules it implements.
-- **The critic is replaced by group statistics.** For each prompt, sample a
-  *group* of G completions and normalize each completion's reward against
-  the group's mean and standard deviation:
+**The reward model is replaced by a verifier.** When correctness is
+programmatically checkable (math, code, formal logic), a deterministic
+checker scores each answer according to the rules it implements.
 
-  `A_i = (r_i - mean(r_group)) / (std(r_group) + eps)`
+**The critic is replaced by group statistics.** For each prompt, sample a
+*group* of $`G`$ completions and normalize each completion's reward against
+the group's mean and standard deviation.
 
-  Because rewards from a verifier are cheap, sampling extra completions is
-  far cheaper than training and running a value network.
-- **A KL penalty** against the frozen initial policy keeps the update from
-  wandering too far from the starting distribution.
+```math
+A_i=\frac{r_i-\mu_{\mathrm{group}}}{\sigma_{\mathrm{group}}+10^{-6}}
+```
+
+Because rewards from a verifier are cheap, sampling extra completions is
+far cheaper than training and running a value network.
+
+**A KL penalty** against the frozen initial policy keeps the update from
+wandering too far from the starting distribution.
 
 Here the "LLM" is a two-headed numpy MLP that answers single-digit addition
 prompts (`3 + 9 -> "12"`), and the verifier simply checks the digits. The
